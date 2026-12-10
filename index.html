@@ -19,7 +19,6 @@
                 <i class="fa-solid fa-wallet text-2xl"></i>
                 <h1 class="text-2xl font-bold tracking-wide">Finanzas HOH</h1>
             </div>
-
             <!-- Botones de Respaldo / Backup -->
             <div class="flex items-center space-x-2 bg-emerald-800 p-1.5 rounded-lg border border-emerald-500">
                 <button onclick="exportarRespaldo()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-xs font-semibold transition flex items-center gap-1.5" title="Guardar copia de seguridad en tu dispositivo">
@@ -30,7 +29,6 @@
                     <input type="file" id="input-restaurar" accept=".json" onchange="restaurarRespaldo(event)" class="hidden">
                 </label>
             </div>
-
             <!-- Navegación por pestañas -->
             <nav class="flex space-x-2 bg-emerald-700 p-1 rounded-lg">
                 <button onclick="cambiarPestana('nuevo')" id="btn-nuevo" class="px-4 py-2 rounded-md font-medium text-sm transition bg-emerald-800 text-white shadow">
@@ -45,7 +43,6 @@
             </nav>
         </div>
     </header>
-
     <!-- Contenedor Principal -->
     <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full">
         <!-- ================= 1. PESTAÑA NUEVO MOVIMIENTO ================= -->
@@ -68,14 +65,21 @@
                         <option value="EGRESO">EGRESO</option>
                     </select>
                 </div>
-     <!-- Movimiento (Detalle) -->
+                <!-- Movimiento (Detalle - Desplegable personalizado con fuente compacta) -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">Detalle del Movimiento</label>
-                    <div class="flex gap-2">
-                        <select id="movimiento-detalle" required class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white uppercase text-xs sm:text-sm">
-                            <!-- Dinámico A-Z -->
-                        </select>
-                        <button type="button" onclick="abrirModalDetalle()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium transition flex items-center gap-1 whitespace-nowrap" title="Gestionar detalles">
+                    <div class="flex gap-2 items-start">
+                        <div class="relative w-full" id="contenedor-detalle-custom">
+                            <input type="hidden" id="movimiento-detalle" required>
+                            <button type="button" id="btn-detalle-custom" onclick="toggleListaDetalles()" class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white uppercase text-xs sm:text-sm text-left flex items-center justify-between gap-2">
+                                <span id="texto-detalle-custom" class="truncate font-medium text-gray-800"></span>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-gray-500 shrink-0"></i>
+                            </button>
+                            <ul id="lista-detalle-custom" class="hidden absolute left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-52 overflow-y-auto z-30 divide-y divide-gray-100 uppercase text-xs">
+                                <!-- Dinámico A-Z -->
+                            </ul>
+                        </div>
+                        <button type="button" onclick="abrirModalDetalle()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium transition flex items-center gap-1 whitespace-nowrap shrink-0" title="Gestionar detalles">
                             <i class="fa-solid fa-plus"></i> Gestionar
                         </button>
                     </div>
@@ -104,7 +108,6 @@
                 </div>
             </form>
         </section>
-
         <!-- ================= 2. PESTAÑA HISTORIAL DE MOVIMIENTOS ================= -->
         <section id="pestana-historial" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -143,7 +146,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ================= 3. PESTAÑA RESÚMENES ================= -->
         <section id="pestana-resumenes" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -202,7 +204,6 @@
             </div>
         </section>
     </main>
-
     <!-- ================= MODAL PARA GESTIONAR DETALLES ================= -->
     <div id="modal-detalle" class="fixed inset-0 bg-black/50 backdrop-blur-xs hidden justify-center items-center z-50 p-4">
         <div class="bg-white p-6 rounded-xl shadow-xl max-w-md w-full space-y-4">
@@ -224,12 +225,10 @@
             </div>
         </div>
     </div>
-
     <!-- Footer -->
     <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-500 mt-auto">
         Finanzas HOH &copy; 2026 - Desarrollado para gestión financiera personal en Lempiras (L)
     </footer>
-
     <!-- ================= LÓGICA DE JAVASCRIPT ================= -->
     <script>
         let rawIngresos = JSON.parse(localStorage.getItem('hob_detallesIngreso')) || ['COMISION'];
@@ -252,6 +251,28 @@
             renderizarResumenes();
         };
 
+        // Cerrar desplegable personalizado al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            const contenedor = document.getElementById('contenedor-detalle-custom');
+            const lista = document.getElementById('lista-detalle-custom');
+            if (contenedor && lista && !contenedor.contains(event.target)) {
+                lista.classList.add('hidden');
+            }
+        });
+
+        function toggleListaDetalles() {
+            const lista = document.getElementById('lista-detalle-custom');
+            lista.classList.toggle('hidden');
+        }
+
+        function seleccionarDetalleCustom(valor) {
+            const limpio = (valor || '').toUpperCase();
+            document.getElementById('movimiento-detalle').value = limpio;
+            document.getElementById('texto-detalle-custom').textContent = limpio;
+            document.getElementById('lista-detalle-custom').classList.add('hidden');
+            actualizarDetalles(limpio, false);
+        }
+
         // ================= FUNCIONES DE RESPALDO Y RESTAURACIÓN =================
         function exportarRespaldo() {
             const datosRespaldo = {
@@ -261,7 +282,6 @@
                 detallesEgreso: detallesEgreso,
                 movimientos: movimientos
             };
-
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(datosRespaldo, null, 2));
             const fechaFormateada = new Date().toISOString().slice(0, 10);
             const downloadAnchor = document.createElement('a');
@@ -275,22 +295,18 @@
         function restaurarRespaldo(event) {
             const archivo = event.target.files[0];
             if (!archivo) return;
-
             const lector = new FileReader();
             lector.onload = function(e) {
                 try {
                     const contenido = JSON.parse(e.target.result);
-
                     if (!contenido.movimientos || !contenido.detallesIngreso || !contenido.detallesEgreso) {
                         alert('El archivo seleccionado no es un respaldo válido de Finanzas HOH.');
                         return;
                     }
-
                     if (confirm('¿Estás seguro de restaurar este respaldo? Se sobrescribirán los datos actuales en este dispositivo.')) {
                         localStorage.setItem('hob_movimientos', JSON.stringify(contenido.movimientos));
                         localStorage.setItem('hob_detallesIngreso', JSON.stringify(contenido.detallesIngreso));
                         localStorage.setItem('hob_detallesEgreso', JSON.stringify(contenido.detallesEgreso));
-
                         movimientos = contenido.movimientos.map(m => ({
                             ...m,
                             cuenta: (m.cuenta || '').toUpperCase(),
@@ -299,12 +315,10 @@
                         }));
                         detallesIngreso = contenido.detallesIngreso.map(i => i.toUpperCase());
                         detallesEgreso = contenido.detallesEgreso.map(i => i.toUpperCase());
-
                         actualizarDetalles();
                         poblarSelectoresMeses();
                         renderizarHistorial();
                         renderizarResumenes();
-
                         alert('¡Respaldo restaurado exitosamente!');
                     }
                 } catch (error) {
@@ -340,21 +354,49 @@
             }
         }
 
-        function actualizarDetalles() {
+        function actualizarDetalles(valorPreferido = null, ocultarLista = true) {
             const cuenta = document.getElementById('cuenta').value.toUpperCase();
-            const selectDetalle = document.getElementById('movimiento-detalle');
-            selectDetalle.innerHTML = '';
-            let lista = cuenta === 'INGRESO' ? detallesIngreso : detallesEgreso;
+            const inputHidden = document.getElementById('movimiento-detalle');
+            const textoBtn = document.getElementById('texto-detalle-custom');
+            const listaUl = document.getElementById('lista-detalle-custom');
+
+            if (ocultarLista) {
+                listaUl.classList.add('hidden');
+            }
+            listaUl.innerHTML = '';
+
+            let lista = [...(cuenta === 'INGRESO' ? detallesIngreso : detallesEgreso)];
             lista.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+            if (lista.length === 0) {
+                inputHidden.value = '';
+                textoBtn.textContent = 'SIN DETALLES';
+                return;
+            }
+
+            const valorActual = (valorPreferido && lista.includes(valorPreferido.toUpperCase()))
+                ? valorPreferido.toUpperCase()
+                : lista[0];
+
+            inputHidden.value = valorActual;
+            textoBtn.textContent = valorActual;
+
             lista.forEach(item => {
-                const option = document.createElement('option');
-                option.value = item;
-                option.textContent = item;
-                selectDetalle.appendChild(option);
+                const li = document.createElement('li');
+                const esSeleccionado = item === valorActual;
+                li.className = `px-3 py-2 cursor-pointer flex items-center justify-between transition ${
+                    esSeleccionado
+                        ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                        : 'text-gray-700 hover:bg-gray-100'
+                }`;
+                li.textContent = item;
+                li.onclick = () => seleccionarDetalleCustom(item);
+                listaUl.appendChild(li);
             });
         }
 
         function abrirModalDetalle() {
+            document.getElementById('lista-detalle-custom').classList.add('hidden');
             const cuenta = document.getElementById('cuenta').value.toUpperCase();
             document.getElementById('modal-subtitulo').textContent = `Administrar detalles para la categoría de ${cuenta}.`;
             document.getElementById('nuevo-detalle-input').value = '';
@@ -366,7 +408,7 @@
         function cerrarModalDetalle() {
             document.getElementById('modal-detalle').classList.remove('flex');
             document.getElementById('modal-detalle').classList.add('hidden');
-            actualizarDetalles();
+            actualizarDetalles(document.getElementById('movimiento-detalle').value);
         }
 
         function renderizarListaGestionDetalles() {
@@ -472,6 +514,10 @@
             const detalle = document.getElementById('movimiento-detalle').value.toUpperCase();
             const valor = parseFloat(document.getElementById('valor').value);
             const observacion = document.getElementById('observacion').value.toUpperCase();
+            if (!detalle) {
+                alert('Selecciona un detalle del movimiento.');
+                return;
+            }
             if (id) {
                 const index = movimientos.findIndex(m => m.id == id);
                 if (index !== -1) {
@@ -578,8 +624,7 @@
             document.getElementById('movimiento-id').value = m.id;
             document.getElementById('fecha').value = m.fecha;
             document.getElementById('cuenta').value = m.cuenta;
-            actualizarDetalles();
-            document.getElementById('movimiento-detalle').value = m.detalle;
+            actualizarDetalles(m.detalle);
             document.getElementById('valor').value = m.valor;
             document.getElementById('observacion').value = m.observacion;
             document.getElementById('form-titulo').innerHTML = `<i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> Editar Movimiento`;
